@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Venta de Ropa Usada</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f8f8;
+            padding: 20px;
+            max-width: 800px;
+            margin: auto;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        #preview img {
+            width: 100px;
+            margin: 5px;
+            border-radius: 5px;
+        }
+        .item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <h1>Vende tu Ropa Usada</h1>
+    <form id="ropaForm">
+        <label>Marca:</label>
+        <input type="text" id="marca" required>
+
+        <label>Estado:</label>
+        <select id="estado" required>
+            <option value="">Seleccione...</option>
+            <option value="Nuevo">Nuevo</option>
+            <option value="Como Nuevo">Como Nuevo</option>
+            <option value="Usado">Usado</option>
+        </select>
+
+        <label>Precio (Bs):</label>
+        <input type="number" id="precio" required>
+
+        <label>Fotos:</label>
+        <input type="file" id="fotos" accept="image/*" multiple required>
+        <div id="preview"></div>
+
+        <button type="submit">Agregar prenda</button>
+    </form>
+
+    <div id="lista"></div>
+
+    <script>
+        const form = document.getElementById('ropaForm');
+        const preview = document.getElementById('preview');
+        const lista = document.getElementById('lista');
+        let fotosGuardadas = [];
+
+        document.getElementById('fotos').addEventListener('change', (e) => {
+            preview.innerHTML = "";
+            fotosGuardadas = [];
+            Array.from(e.target.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    fotosGuardadas.push(event.target.result);
+                    const img = document.createElement('img');
+                    img.src = event.target.result;
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const marca = document.getElementById('marca').value;
+            const estado = document.getElementById('estado').value;
+            const precio = document.getElementById('precio').value;
+
+            const item = document.createElement('div');
+            item.classList.add('item');
+
+            let fotosHTML = "";
+            fotosGuardadas.forEach(src => {
+                fotosHTML += `<img src="${src}" width="100">`;
+            });
+
+            item.innerHTML = `
+                <h3>${marca} - ${estado}</h3>
+                <p><strong>Precio:</strong> Bs ${precio}</p>
+                <div>${fotosHTML}</div>
+            `;
+
+            lista.appendChild(item);
+            form.reset();
+            preview.innerHTML = "";
+            fotosGuardadas = [];
+        });
+    </script>
+</body>
+</html>
